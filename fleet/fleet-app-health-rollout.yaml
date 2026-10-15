@@ -1,0 +1,29 @@
+# Investigation Fleet for rollout-app-health (isolated from os-rollout-test).
+# Selector fleet=app-health-rollout must match zero devices until Task 4+ relabel strategy is applied (S1).
+#
+# rolloutPolicy / canary / batch / successThreshold / disruption budget:
+# ABSENT on live Fleet JSON in RHEM 1.3.0 hub evidence (Task 2). Do not add keys here until
+# Tasks 10–11 source research confirms schema. Intended harness behavior when API exists:
+#   canary limit 1 → remainder batch; successThreshold 100% (documented default, unverified).
+#
+# os.image: pin matches live os-rollout-test Fleet (Test 1 known-good). Operators may override via OS_IMAGE_TARGET in config/env.
+apiVersion: flightctl.io/v1beta1
+kind: Fleet
+metadata:
+  name: app-health-rollout
+spec:
+  selector:
+    matchLabels:
+      fleet: app-health-rollout
+  template:
+    metadata:
+      labels:
+        fleet: app-health-rollout
+    spec:
+      os:
+        image: quay.io/matrujil/rhem-os-rollout-lab@sha256:cd08cfb8fe911855ce8dab9b3ff3b42fd2fdc9e0c9aa86c4d0f6e630cdbb7c68
+      applications: []
+      config: []
+      systemd:
+        matchPatterns:
+          - healthcheck-demo.service
