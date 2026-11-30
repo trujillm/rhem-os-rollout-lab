@@ -1,6 +1,6 @@
 # RHEM hub install (matrujil-rhem)
 
-Install: `make install-rhem` (Helm chart `redhat-rhem` 1.3.0).
+Install / upgrade: `make install-rhem` (Helm chart `redhat-rhem`; pin via `RHEM_CHART_VERSION` in `config/env`, currently targeting **1.4.1**).
 
 ## Capacity note
 

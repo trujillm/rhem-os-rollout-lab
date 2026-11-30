@@ -25,7 +25,13 @@ imageBuilderApi:
   enabled: false
 imageBuilderWorker:
   enabled: false
+# Align with chart defaults for major upgrades (1.3 → 1.4.x).
 upgradeHooks:
-  databaseMigrationDryRun: false
+  databaseMigrationDryRun: true
   scaleDown:
-    condition: never
+    condition: chart
+    deployments:
+      - flightctl-periodic
+      - flightctl-worker
+      - flightctl-delta-worker
+    timeoutSeconds: 120
