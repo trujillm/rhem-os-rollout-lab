@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-VER=1.3.0
+VER=1.4.1
 BASE_URL="https://github.com/flightctl/flightctl/releases/download/v${VER}"
 
 OS_RAW=$(uname -s)

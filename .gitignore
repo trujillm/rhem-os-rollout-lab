@@ -20,3 +20,8 @@ results/**
 .superpowers/
 docs/superpowers/
 docs/HANDOFF*
+
+# Local learning notes / helper images (not lab deliverables yet)
+docs/learning/
+image/Containerfile.learning
+image/Containerfile.agent-1.4.1

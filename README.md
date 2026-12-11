@@ -92,7 +92,6 @@ This repository is public. Never commit kubeconfigs, pull secrets, tokens, or `c
 | [docs/result.md](docs/result.md) | Latest investigation outcome |
 | [docs/test1-notes.md](docs/test1-notes.md) / [docs/test2-notes.md](docs/test2-notes.md) | Rollout and failure-path notes |
 | [docs/responsibility-matrix.md](docs/responsibility-matrix.md) | What Edge Manager vs OS owns |
-| [docs/learning/00-learning-roadmap.md](docs/learning/00-learning-roadmap.md) | Learning path through the stack |
 | [hub/README.md](hub/README.md) | Edge Manager install + worker capacity |
 | [infra/ec2/README.md](infra/ec2/README.md) | AMI build and EC2 provisioning |
 | [config/recovery-runbook.md](config/recovery-runbook.md) | Device recovery without touching the hub |

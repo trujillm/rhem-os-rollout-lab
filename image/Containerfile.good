@@ -1,12 +1,10 @@
 # This project was developed with assistance from AI tools.
 #
-# Image A (known-good) for the RHEM OS-rollout lab (docs/design.md). A RHEL image-mode (bootc)
-# image carrying the flightctl agent plus greenboot, so that Test 2 (health failure + rollback)
-# has something real to roll back to. Pattern lifted from the hp-roscon-flywheel Fury fleet image
-# (tools/host/fury/fleet/Containerfile — agent pin/signature verification, timer mask) with one
-# deliberate difference: that image omits greenboot entirely ("no weak dependencies: greenboot
-# would reboot and roll back a device on a failed health check, mid-demo"). Here greenboot/
-# flightctl-greenboot are the point, not a risk to avoid — see docs/design.md "Why not Fury".
+# Image A (known-good) for the Edge Manager OS-rollout demo (docs/design.md). A RHEL image-mode
+# (bootc) image carrying the flightctl agent plus greenboot, so that Test 2 (health failure +
+# rollback) has something real to roll back to. Pins the agent repo key, verifies package
+# signatures, and masks RHEL's automatic bootc update timer so Edge Manager owns OS updates.
+# greenboot / flightctl-greenboot are intentional here — they are the health/rollback path under test.
 #
 # greenboot and greenboot-default-health-checks are RHEL AppStream packages, not in the vendored
 # flightctl repo. They require an entitled build host (subscription-manager register, or OpenShift's
@@ -18,13 +16,12 @@
 # `greenboot`. One dnf transaction below installs all three correctly ordered.
 ARG BASE=registry.redhat.io/rhel10/rhel-bootc:10.2
 FROM ${BASE}
-ARG AGENT_VER=1.3.0-1.el10
+ARG AGENT_VER=1.4.1-1.el10
 # flightctl-greenboot ships from the flightctl repo (not RHEL AppStream) and is versioned
-# alongside the agent; 1.3.0-1.el10 is the matching build (confirmed in repo metadata, 2026-10-02).
-ARG FLIGHTCTL_GREENBOOT_VER=1.3.0-1.el10
+# alongside the agent; 1.4.1-1.el10 matches hub RHEM 1.4.1 (rpm.flightctl.io epel/10, 2026-12-11).
+ARG FLIGHTCTL_GREENBOOT_VER=1.4.1-1.el10
 
-# Agent provenance: same three-way pin as the flywheel image (key bytes, imported key id, package
-# signature) — see that Containerfile's comment for the full rationale. Key fingerprint
+# Agent provenance: three-way pin (key bytes, imported key id, package signature). Key fingerprint
 # AB7A FBCB AAB5 B4EA 1554 2BBA 2AC4 5CAD 374E BF59, Fedora COPR's @redhat-et/flightctl key.
 COPY flightctl.repo /etc/yum.repos.d/flightctl.repo
 COPY RPM-GPG-KEY-flightctl /etc/pki/rpm-gpg/RPM-GPG-KEY-flightctl
@@ -72,9 +69,8 @@ RUN dnf -y clean all && \
       grep -ci 'key id 2ac45cad374ebf59' | grep -qx 3 || \
       { echo "flightctl-agent, flightctl-selinux and flightctl-greenboot are not ALL signed by the pinned key (lines above) - stop and find out why" >&2; exit 1; }; }
 
-# RHEM is what updates these devices (Fleet -> flightctl-agent -> bootc), so RHEL's own automatic
-# image-update timer is masked, same as the flywheel image. greenboot's own units are enabled by
-# its RPM post scripts — nothing to do here for that.
+# Edge Manager updates these devices (Fleet -> flightctl-agent -> bootc), so RHEL's own automatic
+# image-update timer is masked. greenboot's own units are enabled by its RPM post scripts.
 RUN systemctl enable flightctl-agent.service && \
     systemctl mask bootc-fetch-apply-updates.timer
 
@@ -83,8 +79,8 @@ RUN systemctl enable flightctl-agent.service && \
 RUN mkdir -p /etc/rhem-os-rollout-test && \
     touch /etc/rhem-os-rollout-test/GOOD
 
-# Same per-device-state guard as the flywheel image: fail the build rather than ship a shared
-# machine-id, ssh host key, or agent identity baked into every device cloned from this image.
+# Per-device-state guard: fail the build rather than ship a shared machine-id, ssh host key,
+# or agent identity baked into every device cloned from this image.
 RUN { test ! -s /etc/machine-id || grep -qx uninitialized /etc/machine-id; } && \
     ! ls /etc/ssh/ssh_host_*_key >/dev/null 2>&1 && \
     test ! -e /var/lib/flightctl/certs/agent.key && test ! -e /etc/flightctl/certs/agent.key && \
